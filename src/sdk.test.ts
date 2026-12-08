@@ -35,6 +35,17 @@ describe("ApiWings SDK", () => {
     expect(calls[1]!.url).toBe("https://api.apiwings.com/v1/posts/a%2Fb");
   });
 
+  it("profiles.connect: the body is optional and typed (no casts)", async () => {
+    const { calls, fetchFn } = fake(200, { connect_url: "https://connect.example/x" });
+    const aw = new ApiWings({ apiKey: "k", fetch: fetchFn });
+    const link = await aw.profiles.connect("p1", "bluesky", { redirect_url: "https://app.example.com/done" });
+    await aw.profiles.connect("p1", "linkedin");
+    expect(link).toMatchObject({ connect_url: "https://connect.example/x" });
+    expect(calls[0]!.url).toBe("https://api.apiwings.com/v1/profiles/p1/connect/bluesky");
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ redirect_url: "https://app.example.com/done" });
+    expect(calls[1]!.init.body).toBeUndefined();
+  });
+
   it("usage: GET /v1/usage with an optional month", async () => {
     const { calls, fetchFn } = fake(200, { month: "2026-10", posts: { total: 3, published: 2, failed: 1 } });
     const aw = new ApiWings({ apiKey: "k", fetch: fetchFn });

@@ -3,7 +3,8 @@ import type { components, operations } from "./schema.js";
 export type { components, operations, paths } from "./schema.js";
 
 type Json<T> = T extends { content: { "application/json": infer B } } ? B : never;
-type Body<K extends keyof operations> = operations[K] extends { requestBody: infer R } ? Json<R> : never;
+// `requestBody?:` (optional body in OpenAPI) must match too, or the type collapses to never
+type Body<K extends keyof operations> = operations[K] extends { requestBody?: infer R } ? Json<NonNullable<R>> : never;
 type Responses<K extends keyof operations> = operations[K]["responses"];
 type SuccessCode = 200 | 201 | 202;
 type Result<K extends keyof operations> = Json<Responses<K>[Extract<keyof Responses<K>, SuccessCode>]>;
@@ -80,7 +81,7 @@ export class ApiWings {
     get: (id: string) => this.request<Result<"getProfile">>("GET", "/v1/profiles/{id}", { path: { id } }),
     delete: (id: string) => this.request<void>("DELETE", "/v1/profiles/{id}", { path: { id } }),
     /** Hosted OAuth link for the end user to connect a network */
-    connect: (id: string, platform: string, body: Body<"connectAccount">) =>
+    connect: (id: string, platform: string, body?: Body<"connectAccount">) =>
       this.request<Result<"connectAccount">>("POST", "/v1/profiles/{id}/connect/{platform}", { path: { id, platform }, body }),
     accounts: (id: string) => this.request<Result<"listAccounts">>("GET", "/v1/profiles/{id}/accounts", { path: { id } }),
   };

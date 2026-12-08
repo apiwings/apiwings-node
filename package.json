@@ -1,0 +1,62 @@
+{
+  "name": "@apiwings/sdk",
+  "version": "0.1.1",
+  "description": "TypeScript SDK for the APIWings publishing API, typed from the published OpenAPI",
+  "keywords": [
+    "apiwings",
+    "social media",
+    "publishing",
+    "api",
+    "sdk",
+    "instagram",
+    "tiktok",
+    "linkedin",
+    "youtube",
+    "bluesky"
+  ],
+  "license": "MIT",
+  "author": "LV Tech Labs, S.L.U. (APIWings) <support@apiwings.com>",
+  "homepage": "https://apiwings.com/docs",
+  "bugs": {
+    "url": "https://github.com/apiwings/apiwings-node/issues",
+    "email": "support@apiwings.com"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "generate": "openapi-typescript ./openapi.json -o src/schema.ts --default-non-nullable false",
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run",
+    "fetch:openapi": "node -e \"fetch('https://api.apiwings.com/v1/openapi.json').then(r=>r.text()).then(t=>require('fs').writeFileSync('openapi.json',t))\""
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.4.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "@types/node": "^22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/apiwings/apiwings-node.git"
+  }
+}

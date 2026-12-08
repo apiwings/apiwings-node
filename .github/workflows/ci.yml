@@ -6,7 +6,7 @@ permissions: { contents: read }
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy: { matrix: { node: [18, 20, 22] } }
+    strategy: { matrix: { node: [20, 22, 24] } }
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with: { persist-credentials: false }

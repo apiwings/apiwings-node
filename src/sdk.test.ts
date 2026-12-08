@@ -71,3 +71,24 @@ describe("ApiWings SDK", () => {
     expect(() => new ApiWings({ apiKey: "" })).toThrow(/apiKey/);
   });
 });
+
+describe("verifyWebhook", async () => {
+  const { verifyWebhook } = await import("./webhooks.js");
+  const { createHmac } = await import("node:crypto");
+  const secret = "whsec_test";
+  const body = JSON.stringify({ id: "evt_1", event: "post.published", created_at: "2026-12-08T10:00:00Z", data: {} });
+  const t = 1_800_000_000_000;
+  const header = `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")}`;
+
+  it("accepts a valid signature, as a string or as bytes", () => {
+    expect(verifyWebhook(secret, header, body, 300, t + 1000)).toBe(true);
+    expect(verifyWebhook(secret, header, new TextEncoder().encode(body), 300, t + 1000)).toBe(true);
+  });
+  it("rejects a changed body, a wrong secret, an old timestamp or a missing header", () => {
+    expect(verifyWebhook(secret, header, body + " ", 300, t)).toBe(false);
+    expect(verifyWebhook("other", header, body, 300, t)).toBe(false);
+    expect(verifyWebhook(secret, header, body, 300, t + 301_000)).toBe(false);
+    expect(verifyWebhook(secret, null, body)).toBe(false);
+    expect(verifyWebhook(secret, "t=abc,v1=", body)).toBe(false);
+  });
+});
